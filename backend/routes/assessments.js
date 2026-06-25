@@ -6,13 +6,19 @@ const { auth } = require('../middleware/auth');
 const router = express.Router();
 
 router.post('/submit', auth, async (req, res) => {
-  const { question, answer, events } = req.body;
+  const { questionId, questionTitle, question, answer, events } = req.body;
 
   try {
-    const assessment = new Assessment({ candidate: req.user.id, question, answer });
+    const assessment = new Assessment({
+      candidate: req.user.id,
+      questionId,
+      questionTitle,
+      question,
+      answer
+    });
     await assessment.save();
 
-    if (Array.isArray(events)) {
+    if (Array.isArray(events) && events.length > 0) {
       const logs = events.map((event) => ({
         candidate: req.user.id,
         eventType: event.type,

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import API from '../api';
 
 const Login = ({ setUser }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -12,8 +14,9 @@ const Login = ({ setUser }) => {
       const response = await API.post('/auth/login', { email, password });
       const { token, user } = response.data;
       localStorage.setItem('authToken', token);
+      localStorage.setItem('user', JSON.stringify(user));
       setUser(user);
-      setMessage('Login successful');
+      navigate('/candidate');
     } catch (error) {
       setMessage(error.response?.data?.message || 'Login failed');
     }
